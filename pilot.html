@@ -449,15 +449,20 @@ select option, select optgroup { background: var(--surface); color: var(--text);
 }
 
 
-/* --- pilot inquiry form (added for on-site submission) --- */
+/* --- pilot inquiry form: business-email gate + qualifying fields --- */
 .pf{display:grid;gap:12px;margin-top:14px}
-.pf-field{display:grid;gap:6px}
+.pf-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:460px){.pf-row2{grid-template-columns:1fr}}
+.pf-field{display:grid;gap:6px;min-width:0}
 .pf-field label{font:500 12px/1.3 var(--sans);letter-spacing:.02em;color:var(--dim)}
 .pf-opt{font-weight:400;color:var(--dim);opacity:.9;font-size:11.5px}
-.pf-field input,.pf-field select{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:400 14px var(--sans);-webkit-appearance:none;appearance:none}
+.pf-hint{font:400 11.5px/1.45 var(--sans);color:var(--dim);opacity:.85;margin-top:1px;text-wrap:pretty}
+.pf-field input,.pf-field select,.pf-field textarea{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:400 14px var(--sans);-webkit-appearance:none;appearance:none}
+.pf-field textarea{resize:vertical;min-height:66px;line-height:1.5}
 .pf-field select{background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
-.pf-field input::placeholder{color:var(--dim);opacity:.65}
-.pf-field input:focus,.pf-field select:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.pf-field input::placeholder,.pf-field textarea::placeholder{color:var(--dim);opacity:.6}
+.pf-field input:focus,.pf-field select:focus,.pf-field textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.pf-field input[aria-invalid="true"]{border-color:#f87171}
 .pf-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .pf-send{width:100%;box-sizing:border-box;justify-content:center;text-align:center;margin-top:2px}
 .pf-send[disabled]{opacity:.6;cursor:progress}
@@ -465,7 +470,9 @@ select option, select optgroup { background: var(--surface); color: var(--text);
 .pf-status:empty{display:none}
 .pf-status.err{color:#fca5a5}
 .pf-status a{color:var(--teal-2);text-decoration:underline}
-@media (max-width:520px){.pf-field input,.pf-field select{font-size:16px}}
+.pf .addr a{white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:520px){.pf .addr span{display:block}}
+@media (max-width:520px){.pf-field input,.pf-field select,.pf-field textarea{font-size:16px}}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XYNTRIQ">
@@ -579,9 +586,20 @@ select option, select optgroup { background: var(--surface); color: var(--text);
           <p>Send your data type, volume, region and timeline. We reply with scope and a fixed-scope quote
           within 48 hours on business days.</p>
           <form id="pilotForm" class="pf" method="post" action="/api/pilot" novalidate>
+            <div class="pf-row2">
+              <div class="pf-field">
+                <label for="pf-name">Full name</label>
+                <input id="pf-name" name="name" type="text" autocomplete="name" placeholder="Your name" required>
+              </div>
+              <div class="pf-field">
+                <label for="pf-company">Company</label>
+                <input id="pf-company" name="company" type="text" autocomplete="organization" placeholder="Company name" required>
+              </div>
+            </div>
             <div class="pf-field">
-              <label for="pf-email">Work email</label>
+              <label for="pf-email">Business email</label>
               <input id="pf-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" required>
+              <span class="pf-hint">Company address only &mdash; Gmail, Outlook, Yahoo and similar inboxes are filtered out.</span>
             </div>
             <div class="pf-field">
               <label for="pf-track">What you need</label>
@@ -592,17 +610,29 @@ select option, select optgroup { background: var(--surface); color: var(--text);
                 <option>Both capture and annotation</option>
               </select>
             </div>
-            <div class="pf-field">
-              <label for="pf-region">Region</label>
-              <select id="pf-region" name="region" required>
-                <option value="">Select&hellip;</option>
-                <option>India</option>
-                <option>Latin America</option>
-                <option>Both</option>
-              </select>
+            <div class="pf-row2">
+              <div class="pf-field">
+                <label for="pf-region">Region</label>
+                <select id="pf-region" name="region">
+                  <option value="">Select&hellip;</option>
+                  <option>India</option>
+                  <option>Latin America</option>
+                  <option>Both</option>
+                </select>
+              </div>
+              <div class="pf-field">
+                <label for="pf-timeline">Timeline</label>
+                <select id="pf-timeline" name="timeline">
+                  <option value="">Select&hellip;</option>
+                  <option>Immediately</option>
+                  <option>Within 2&ndash;4 weeks</option>
+                  <option>1&ndash;3 months</option>
+                  <option>Exploring / budgeting</option>
+                </select>
+              </div>
             </div>
             <div class="pf-field">
-              <label for="pf-volume">Volume or hours <span class="pf-opt">optional</span></label>
+              <label for="pf-volume">Volume or hours <span class="pf-opt">(optional)</span></label>
               <input id="pf-volume" name="volume" type="text" placeholder="e.g. 40 hours, 5,000 images">
             </div>
             <div class="pf-hp" aria-hidden="true">
@@ -611,7 +641,7 @@ select option, select optgroup { background: var(--surface); color: var(--text);
             </div>
             <button type="submit" class="cta pf-send">Send pilot enquiry</button>
             <p class="pf-status" id="pfStatus" role="status" aria-live="polite"></p>
-            <div class="addr"><span>Prefer email?</span> <a href="mailto:sales@xyntriq.in?subject=Pilot%20enquiry">sales@xyntriq.in</a></div>
+            <div class="addr"><span>Prefer email?</span> <a href="mailto:sales@xyntriq.in?subject=Pilot%20enquiry">sales@xyntriq.in</a><br><span>No company email?</span> <a href="https://forms.gle/KQkQXGjdAL577Ueb8" target="_blank" rel="noopener">Register as a vendor</a></div>
           </form>
         </div>
 
@@ -710,6 +740,105 @@ select option, select optgroup { background: var(--surface); color: var(--text);
       f.reset();
       btn.textContent = 'Enquiry sent';
       btn.disabled = true;
+    }).catch(function () {
+      note.className = 'pf-status err';
+      note.innerHTML = 'Could not send just now. <a href="' + mailto(d) +
+        '">Email the desk instead</a> \u2014 your details are already in it.';
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  var f = document.getElementById('pilotForm');
+  if (!f) return;
+  var note = document.getElementById('pfStatus');
+  var btn = f.querySelector('.pf-send');
+  var el = function (n) { return f.elements[n]; };
+  var RE = /^[^\s@<>()",;]+@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
+
+  var BLOCKED = ['gmail.com','googlemail.com','outlook.com','outlook.in','hotmail.com','hotmail.in',
+    'live.com','live.in','msn.com','yahoo.com','yahoo.in','yahoo.co.in','yahoo.co.uk','yahoo.com.br',
+    'yahoo.com.mx','ymail.com','rocketmail.com','icloud.com','me.com','mac.com','aol.com','gmx.com',
+    'gmx.net','mail.com','zoho.com','protonmail.com','proton.me','yandex.com','mail.ru','qq.com',
+    '163.com','126.com','rediffmail.com','sify.com','indiatimes.com','naver.com','yopmail.com',
+    'mailinator.com','tempmail.com','guerrillamail.com','10minutemail.com'];
+
+  function blocked(domain) {
+    var d = domain.toLowerCase();
+    for (var i = 0; i < BLOCKED.length; i++) {
+      var b = BLOCKED[i];
+      if (d === b || d.indexOf(b + '.') === 0 || d.slice(-(b.length + 1)) === '.' + b) return true;
+    }
+    return false;
+  }
+
+  function say(msg, isErr) {
+    note.className = 'pf-status' + (isErr ? ' err' : '');
+    note.textContent = msg;
+  }
+
+  function mailto(d) {
+    var body = 'Name: ' + d.name + '\r\nCompany: ' + d.company +
+      '\r\nData type / track: ' + d.track + '\r\nRegion: ' + d.region +
+      '\r\nTimeline: ' + d.timeline + '\r\nVolume / hours: ' + d.volume +
+      '\r\nRef: ' + d.email;
+    return 'mailto:sales@xyntriq.in?subject=' + encodeURIComponent('Pilot enquiry — ' + (d.company || '')) +
+      '&body=' + encodeURIComponent(body);
+  }
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    el('email').removeAttribute('aria-invalid');
+
+    var d = {
+      name: el('name').value.trim(),
+      company: el('company').value.trim(),
+      email: el('email').value.trim(),
+      track: el('track').value,
+      region: el('region').value,
+      timeline: el('timeline').value,
+      volume: el('volume').value.trim(),
+      website: el('website').value
+    };
+
+    if (!d.name) { say('Your name is required.'); el('name').focus(); return; }
+    if (!d.company) { say('Your company name is required.'); el('company').focus(); return; }
+    if (!RE.test(d.email)) { say('Enter a valid business email address.'); el('email').focus(); return; }
+    var domain = d.email.split('@')[1];
+    if (blocked(domain)) {
+      el('email').setAttribute('aria-invalid', 'true');
+      say('Please use your company email — personal inboxes such as Gmail, Outlook and Yahoo are not accepted. No company email? Use the vendor registration link below.');
+      el('email').focus();
+      return;
+    }
+    if (!d.track) { say('Choose what you need.'); el('track').focus(); return; }
+
+    btn.disabled = true;
+    say('Sending\u2026');
+
+    fetch('/api/pilot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(d)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; });
+    }).then(function (res) {
+      if (res.ok && res.body.ok) {
+        say('Received. We reply with scope and a fixed-scope quote within 48 hours on business days.');
+        f.reset();
+        btn.textContent = 'Enquiry sent';
+        btn.disabled = true;
+        return;
+      }
+      if (res.body && res.body.message) {
+        if (res.body.reason === 'personal_email') el('email').setAttribute('aria-invalid', 'true');
+        say(res.body.message, true);
+        btn.disabled = false;
+        return;
+      }
+      throw new Error('fallback');
     }).catch(function () {
       note.className = 'pf-status err';
       note.innerHTML = 'Could not send just now. <a href="' + mailto(d) +
