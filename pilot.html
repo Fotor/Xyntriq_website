@@ -469,6 +469,10 @@ select option, select optgroup { background: var(--surface); color: var(--text);
 .pf-status{font:400 12.5px/1.5 var(--sans);color:var(--teal-2);margin:0}
 .pf-status:empty{display:none}
 .pf-status.err{color:#fca5a5}
+.pf-err{display:none;font:400 11.5px/1.45 var(--sans);color:#fca5a5;margin-top:1px}
+.pf-err.on{display:block}
+.pf-send.pf-blocked{opacity:.5;cursor:not-allowed}
+.pf-field input[aria-invalid="true"]{border-color:#f87171;box-shadow:0 0 0 1px #f87171 inset}
 .pf-status a{color:var(--teal-2);text-decoration:underline}
 .pf .addr a{white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
 @media (max-width:520px){.pf .addr span{display:block}}
@@ -600,6 +604,7 @@ select option, select optgroup { background: var(--surface); color: var(--text);
               <label for="pf-email">Business email</label>
               <input id="pf-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" required>
               <span class="pf-hint">Company address only &mdash; Gmail, Outlook, Yahoo and similar inboxes are filtered out.</span>
+              <span class="pf-err" id="pfEmailErr" role="alert"></span>
             </div>
             <div class="pf-field">
               <label for="pf-track">What you need</label>
@@ -693,53 +698,128 @@ select option, select optgroup { background: var(--surface); color: var(--text);
   if (!f) return;
   var note = document.getElementById('pfStatus');
   var btn = f.querySelector('.pf-send');
-  var RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+  var emailEl = f.elements['email'];
+  var errEl = document.getElementById('pfEmailErr');
+  var sent = false;
+  var RE = /^[^\s@<>()",;]+@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
+
+  var BLOCKED = ['gmail.com','googlemail.com','outlook.com','outlook.in','hotmail.com','hotmail.in',
+    'hotmail.co.uk','live.com','live.in','msn.com','yahoo.com','yahoo.in','yahoo.co.in','yahoo.co.uk',
+    'yahoo.com.br','yahoo.com.mx','yahoo.es','yahoo.fr','ymail.com','rocketmail.com','icloud.com',
+    'me.com','mac.com','aol.com','gmx.com','gmx.net','mail.com','zoho.com','protonmail.com','proton.me',
+    'tutanota.com','yandex.com','yandex.ru','mail.ru','inbox.ru','list.ru','bk.ru','qq.com',
+    'foxmail.com','163.com','126.com','sina.com','sohu.com','rediffmail.com','sify.com',
+    'indiatimes.com','naver.com','daum.net','hanmail.net','web.de','freenet.de','orange.fr',
+    'wanadoo.fr','laposte.net','libero.it','virgilio.it','terra.com.br','uol.com.br','bol.com.br',
+    'ig.com.br','globo.com','aliyun.com','msn.cn','mailinator.com','tempmail.com','temp-mail.org',
+    'guerrillamail.com','10minutemail.com','yopmail.com','trashmail.com','getnada.com','maildrop.cc',
+    'sharklasers.com','dispostable.com','throwawaymail.com'];
+
+  function isBlocked(domain) {
+    var d = String(domain || '').toLowerCase().replace(/\.$/, '');
+    for (var i = 0; i < BLOCKED.length; i++) {
+      var b = BLOCKED[i];
+      if (d === b || d.indexOf(b + '.') === 0 || d.slice(-(b.length + 1)) === '.' + b) return true;
+    }
+    return false;
+  }
+
+  function setEmailError(msg) {
+    if (sent) return;
+    if (msg) {
+      errEl.textContent = msg;
+      errEl.className = 'pf-err on';
+      emailEl.setAttribute('aria-invalid', 'true');
+      btn.disabled = true;
+      btn.classList.add('pf-blocked');
+    } else {
+      errEl.textContent = '';
+      errEl.className = 'pf-err';
+      emailEl.removeAttribute('aria-invalid');
+      btn.disabled = false;
+      btn.classList.remove('pf-blocked');
+    }
+  }
+
+  // Runs on every keystroke, paste and blur - a consumer domain is rejected the
+  // moment it is recognised, not when the visitor tries to submit.
+  function checkEmail() {
+    var v = emailEl.value.trim();
+    if (!v || v.indexOf('@') === -1) { setEmailError(''); return true; }
+    var domain = v.split('@').pop();
+    if (domain.indexOf('.') !== -1 && isBlocked(domain)) {
+      setEmailError('Personal inboxes are not accepted. Use your company email address.');
+      return false;
+    }
+    setEmailError('');
+    return true;
+  }
+
+  emailEl.addEventListener('input', checkEmail);
+  emailEl.addEventListener('blur', checkEmail);
+  emailEl.addEventListener('change', checkEmail);
+  emailEl.addEventListener('paste', function () { setTimeout(checkEmail, 0); });
+  emailEl.addEventListener('keyup', checkEmail);
+
+  function say(msg, isErr) {
+    note.className = 'pf-status' + (isErr ? ' err' : '');
+    note.textContent = msg;
+  }
 
   function mailto(d) {
-    var body = 'Data type / track: ' + (d.track || '') +
-      '\r\nRegion: ' + (d.region || '') +
-      '\r\nVolume / hours: ' + (d.volume || '') +
-      '\r\nRef: ' + (d.email || '');
-    return 'mailto:sales@xyntriq.in?subject=' + encodeURIComponent('Pilot enquiry') +
+    var body = 'Name: ' + d.name + '\r\nCompany: ' + d.company +
+      '\r\nData type / track: ' + d.track + '\r\nRegion: ' + d.region +
+      '\r\nTimeline: ' + d.timeline + '\r\nVolume / hours: ' + d.volume +
+      '\r\nRef: ' + d.email;
+    return 'mailto:sales@xyntriq.in?subject=' + encodeURIComponent('Pilot enquiry - ' + (d.company || '')) +
       '&body=' + encodeURIComponent(body);
   }
 
   f.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (!checkEmail()) { emailEl.focus(); return; }
+
     var d = {
-      email: f.email.value.trim(),
-      track: f.track.value,
-      region: f.region.value,
-      volume: f.volume.value.trim(),
-      website: f.website.value
+      name: f.elements['name'].value.trim(),
+      company: f.elements['company'].value.trim(),
+      email: emailEl.value.trim(),
+      track: f.elements['track'].value,
+      region: f.elements['region'].value,
+      timeline: f.elements['timeline'].value,
+      volume: f.elements['volume'].value.trim(),
+      website: f.elements['website'].value
     };
-    if (!RE.test(d.email)) {
-      note.className = 'pf-status err';
-      note.textContent = 'Enter a valid work email.';
-      f.email.focus();
-      return;
-    }
-    if (!d.track) {
-      note.className = 'pf-status err';
-      note.textContent = 'Choose what you need.';
-      f.track.focus();
-      return;
-    }
+
+    if (!d.name) { say('Your name is required.'); f.elements['name'].focus(); return; }
+    if (!d.company) { say('Your company name is required.'); f.elements['company'].focus(); return; }
+    if (!RE.test(d.email)) { say('Enter a valid business email address.'); emailEl.focus(); return; }
+    if (!d.track) { say('Choose what you need.'); f.elements['track'].focus(); return; }
+
     btn.disabled = true;
-    note.className = 'pf-status';
-    note.textContent = 'Sending\u2026';
+    say('Sending\u2026');
 
     fetch('/api/pilot', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(d)
     }).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      note.className = 'pf-status';
-      note.textContent = 'Received. We reply with scope and a fixed-scope quote within 48 hours on business days.';
-      f.reset();
-      btn.textContent = 'Enquiry sent';
-      btn.disabled = true;
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; });
+    }).then(function (res) {
+      if (res.ok && res.body.ok) {
+        sent = true;
+        say('Received. We reply with scope and a fixed-scope quote within 48 hours on business days.');
+        f.reset();
+        btn.textContent = 'Enquiry sent';
+        btn.disabled = true;
+        return;
+      }
+      if (res.body && res.body.message) {
+        if (res.body.reason === 'personal_email') setEmailError(res.body.message);
+        say(res.body.message, true);
+        if (res.body.reason !== 'personal_email') btn.disabled = false;
+        return;
+      }
+      throw new Error('fallback');
     }).catch(function () {
       note.className = 'pf-status err';
       note.innerHTML = 'Could not send just now. <a href="' + mailto(d) +
