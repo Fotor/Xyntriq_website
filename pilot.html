@@ -646,7 +646,7 @@ select option, select optgroup { background: var(--surface); color: var(--text);
             </div>
             <button type="submit" class="cta pf-send">Send pilot enquiry</button>
             <p class="pf-status" id="pfStatus" role="status" aria-live="polite"></p>
-            <div class="addr"><span>Prefer email?</span> <a href="mailto:sales@xyntriq.in?subject=Pilot%20enquiry">sales@xyntriq.in</a><br><span>No company email?</span> <a href="https://forms.gle/KQkQXGjdAL577Ueb8" target="_blank" rel="noopener">Register as a vendor</a></div>
+            <div class="addr"><span>Prefer email?</span> <a href="mailto:sales@xyntriq.in?cc=nitesh@xyntriq.in&amp;subject=Pilot%20enquiry">sales@xyntriq.in</a><br><span>No company email?</span> <a href="https://forms.gle/KQkQXGjdAL577Ueb8" target="_blank" rel="noopener">Register as a vendor</a></div>
           </form>
         </div>
 
@@ -771,7 +771,7 @@ select option, select optgroup { background: var(--surface); color: var(--text);
       '\r\nData type / track: ' + d.track + '\r\nRegion: ' + d.region +
       '\r\nTimeline: ' + d.timeline + '\r\nVolume / hours: ' + d.volume +
       '\r\nRef: ' + d.email;
-    return 'mailto:sales@xyntriq.in?subject=' + encodeURIComponent('Pilot enquiry - ' + (d.company || '')) +
+    return 'mailto:sales@xyntriq.in?cc=nitesh@xyntriq.in&subject=' + encodeURIComponent('Pilot enquiry - ' + (d.company || '')) +
       '&body=' + encodeURIComponent(body);
   }
 
@@ -817,105 +817,6 @@ select option, select optgroup { background: var(--surface); color: var(--text);
         if (res.body.reason === 'personal_email') setEmailError(res.body.message);
         say(res.body.message, true);
         if (res.body.reason !== 'personal_email') btn.disabled = false;
-        return;
-      }
-      throw new Error('fallback');
-    }).catch(function () {
-      note.className = 'pf-status err';
-      note.innerHTML = 'Could not send just now. <a href="' + mailto(d) +
-        '">Email the desk instead</a> \u2014 your details are already in it.';
-      btn.disabled = false;
-    });
-  });
-})();
-</script>
-<script>
-(function () {
-  var f = document.getElementById('pilotForm');
-  if (!f) return;
-  var note = document.getElementById('pfStatus');
-  var btn = f.querySelector('.pf-send');
-  var el = function (n) { return f.elements[n]; };
-  var RE = /^[^\s@<>()",;]+@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
-
-  var BLOCKED = ['gmail.com','googlemail.com','outlook.com','outlook.in','hotmail.com','hotmail.in',
-    'live.com','live.in','msn.com','yahoo.com','yahoo.in','yahoo.co.in','yahoo.co.uk','yahoo.com.br',
-    'yahoo.com.mx','ymail.com','rocketmail.com','icloud.com','me.com','mac.com','aol.com','gmx.com',
-    'gmx.net','mail.com','zoho.com','protonmail.com','proton.me','yandex.com','mail.ru','qq.com',
-    '163.com','126.com','rediffmail.com','sify.com','indiatimes.com','naver.com','yopmail.com',
-    'mailinator.com','tempmail.com','guerrillamail.com','10minutemail.com'];
-
-  function blocked(domain) {
-    var d = domain.toLowerCase();
-    for (var i = 0; i < BLOCKED.length; i++) {
-      var b = BLOCKED[i];
-      if (d === b || d.indexOf(b + '.') === 0 || d.slice(-(b.length + 1)) === '.' + b) return true;
-    }
-    return false;
-  }
-
-  function say(msg, isErr) {
-    note.className = 'pf-status' + (isErr ? ' err' : '');
-    note.textContent = msg;
-  }
-
-  function mailto(d) {
-    var body = 'Name: ' + d.name + '\r\nCompany: ' + d.company +
-      '\r\nData type / track: ' + d.track + '\r\nRegion: ' + d.region +
-      '\r\nTimeline: ' + d.timeline + '\r\nVolume / hours: ' + d.volume +
-      '\r\nRef: ' + d.email;
-    return 'mailto:sales@xyntriq.in?subject=' + encodeURIComponent('Pilot enquiry — ' + (d.company || '')) +
-      '&body=' + encodeURIComponent(body);
-  }
-
-  f.addEventListener('submit', function (e) {
-    e.preventDefault();
-    el('email').removeAttribute('aria-invalid');
-
-    var d = {
-      name: el('name').value.trim(),
-      company: el('company').value.trim(),
-      email: el('email').value.trim(),
-      track: el('track').value,
-      region: el('region').value,
-      timeline: el('timeline').value,
-      volume: el('volume').value.trim(),
-      website: el('website').value
-    };
-
-    if (!d.name) { say('Your name is required.'); el('name').focus(); return; }
-    if (!d.company) { say('Your company name is required.'); el('company').focus(); return; }
-    if (!RE.test(d.email)) { say('Enter a valid business email address.'); el('email').focus(); return; }
-    var domain = d.email.split('@')[1];
-    if (blocked(domain)) {
-      el('email').setAttribute('aria-invalid', 'true');
-      say('Please use your company email — personal inboxes such as Gmail, Outlook and Yahoo are not accepted. No company email? Use the vendor registration link below.');
-      el('email').focus();
-      return;
-    }
-    if (!d.track) { say('Choose what you need.'); el('track').focus(); return; }
-
-    btn.disabled = true;
-    say('Sending\u2026');
-
-    fetch('/api/pilot', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(d)
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; });
-    }).then(function (res) {
-      if (res.ok && res.body.ok) {
-        say('Received. We reply with scope and a fixed-scope quote within 48 hours on business days.');
-        f.reset();
-        btn.textContent = 'Enquiry sent';
-        btn.disabled = true;
-        return;
-      }
-      if (res.body && res.body.message) {
-        if (res.body.reason === 'personal_email') el('email').setAttribute('aria-invalid', 'true');
-        say(res.body.message, true);
-        btn.disabled = false;
         return;
       }
       throw new Error('fallback');

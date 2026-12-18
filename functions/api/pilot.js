@@ -12,6 +12,11 @@
 //
 // Delivery is CONFIG-DRIVEN, so the same code works once credentials exist:
 //   RESEND_API_KEY + PILOT_TO            -> email notification
+//   PILOT_CC                             -> extra recipients copied on every
+//                                           enquiry (comma-separated; default
+//                                           nitesh@xyntriq.in). A CC that fails
+//                                           is dropped and the mail is re-sent
+//                                           without it, so a lead is never lost.
 //   SUPABASE_URL + SUPABASE_SERVICE_KEY  -> saved row in pilot_inquiries
 // Both set = email + saved copy. Neither = 503, and the page falls back to a
 // prefilled mailto so an enquiry is never silently lost.
@@ -133,8 +138,14 @@ export async function onRequestPost(context) {
 
   const to = env.PILOT_TO || "sales@xyntriq.in";
   const from = env.PILOT_FROM || "XYNTRIQ Desk <desk@xyntriq.in>";
+  // Everyone who must see every enquiry. Comma-separated in PILOT_CC; defaults
+  // to Nitesh. Junk entries are dropped rather than failing the whole send.
+  const cc = String(env.PILOT_CC || "nitesh@xyntriq.in")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => EMAIL_RE.test(s) && !isBlockedProvider(s.split("@")[1] || "") && s.toLowerCase() !== to.toLowerCase());
   const receivedAt = new Date().toISOString();
-  const results = { email: "skipped", store: "skipped" };
+  const results = { email: "skipped", cc: "skipped", store: "skipped" };
 
   if (resendKey) {
     const rows = [
@@ -163,22 +174,43 @@ export async function onRequestPost(context) {
       (f.details ? `<p style="font:14px system-ui;white-space:pre-wrap;margin-top:16px">${escapeHtml(f.details)}</p>` : "") +
       `<p style="font:12px system-ui;color:#888;margin-top:20px">Received ${escapeHtml(receivedAt)} · via xyntriq.in</p>`;
 
-    try {
+    const message = {
+      from,
+      to: [to],
+      reply_to: f.email,
+      subject: `Pilot enquiry — ${f.company}${f.region ? ` · ${f.region}` : ""}`,
+      text,
+      html,
+    };
+
+    const send = async (payload) => {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from,
-          to: [to],
-          reply_to: f.email,
-          subject: `Pilot enquiry — ${f.company}${f.region ? ` · ${f.region}` : ""}`,
-          text,
-          html,
-        }),
+        body: JSON.stringify(payload),
       });
-      results.email = r.ok ? "sent" : `failed_${r.status}`;
+      return r.ok ? "sent" : `failed_${r.status}`;
+    };
+
+    try {
+      // Lead copy goes to sales@ with Nitesh in CC. If that send is refused for
+      // any reason (a bad CC, a bounced copy address), send again WITHOUT the
+      // CC so the enquiry still reaches sales@ - a lead is never held hostage
+      // to the copy recipient.
+      if (cc.length) {
+        const first = await send({ ...message, cc });
+        if (first === "sent") {
+          results.email = "sent";
+          results.cc = "sent";
+        } else {
+          results.cc = first;
+          results.email = await send(message);
+        }
+      } else {
+        results.email = await send(message);
+      }
     } catch {
-      results.email = "failed_network";
+      if (results.email !== "sent") results.email = "failed_network";
     }
   }
 
