@@ -816,6 +816,7 @@ select option, select optgroup { background: var(--surface); color: var(--text);
     }).then(function (res) {
       if (res.ok && res.body.ok) {
         sent = true;
+        try { gtag('event', 'generate_lead', { form_id: 'pilot', method: 'pilot_enquiry' }); } catch (e) {}
         say('Received. We reply with scope and a fixed-scope quote within 48 hours on business days.');
         f.reset();
         btn.textContent = 'Enquiry sent';
@@ -830,6 +831,7 @@ select option, select optgroup { background: var(--surface); color: var(--text);
       }
       throw new Error('fallback');
     }).catch(function () {
+      try { gtag('event', 'pilot_form_fallback', { form_id: 'pilot' }); } catch (e) {}
       note.className = 'pf-status err';
       note.innerHTML = 'Could not send just now. <a href="' + mailto(d) +
         '">Email the desk instead</a> \u2014 your details are already in it.';
