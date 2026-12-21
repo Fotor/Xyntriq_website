@@ -11,7 +11,7 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'G-0XEGY7LEF4');
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src https://www.clarity.ms 'self' 'unsafe-inline' https://unpkg.com https://www.googletagmanager.com https://cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src https://*.clarity.ms 'self' data: https://sc02.alicdn.com https://sc04.alicdn.com https://launchbuff.com https://postyourstartup.co https://launchnest.io https://www.stork.ai https://1000ai.best https://peerpush.com; media-src 'self' https://sc02.alicdn.com https://sc04.alicdn.com; connect-src https://*.clarity.ms 'self' https://www.google-analytics.com https://analytics.google.com https://cloudflareinsights.com https://unpkg.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://forms.gle">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://www.googletagmanager.com https://cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://sc02.alicdn.com https://sc04.alicdn.com https://launchbuff.com https://postyourstartup.co https://launchnest.io https://www.stork.ai https://1000ai.best https://peerpush.com; media-src 'self' https://sc02.alicdn.com https://sc04.alicdn.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://cloudflareinsights.com https://unpkg.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://forms.gle">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Start a Pilot | XYNTRIQ</title>
 <meta name="description" content="Run a data pilot with XYNTRIQ in India or Latin America: consented egocentric (POV) video captured in the field, your own data annotated to your written guidelines, or both — scored against your acceptance criteria before you commit to volume. Write to sales@xyntriq.in.">
@@ -518,15 +518,6 @@ select option, select optgroup { background: var(--surface); color: var(--text);
 .route .addr span { color: var(--dim); }
 @media (max-width: 900px) { .lead-split { grid-template-columns: 1fr; } .lead-form-card { position: static; } }
 </style>
-
-<!-- Microsoft Clarity -->
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "zvjr7ddlpo");
-</script>
 </head>
 <body>
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -596,8 +587,8 @@ select option, select optgroup { background: var(--surface); color: var(--text);
         <div class="route">
           <div class="route-label">For pilot enquiries</div>
           <h3>Write to the desk</h3>
-          <p>Send your data type, volume, region and timeline. We reply with scope and a fixed-scope quote
-          within 48 hours on business days.</p>
+          <p>Send your data type, volume, region and timeline. Capture (POV video) pilots start at a minimum
+          of 500 video hours. We reply with scope and a fixed-scope quote within 48 hours on business days.</p>
           <form id="pilotForm" class="pf" method="post" action="/api/pilot" novalidate>
             <div class="pf-row2">
               <div class="pf-field">
@@ -616,13 +607,33 @@ select option, select optgroup { background: var(--surface); color: var(--text);
               <span class="pf-err" id="pfEmailErr" role="alert"></span>
             </div>
             <div class="pf-field">
-              <label for="pf-track">What you need</label>
-              <select id="pf-track" name="track" required>
-                <option value="">Select&hellip;</option>
-                <option>Capture &mdash; POV video</option>
-                <option>Annotate &mdash; our data</option>
-                <option>Both capture and annotation</option>
-              </select>
+              <label for="pf-web">Company website</label>
+              <input id="pf-web" name="company_website" type="text" inputmode="url" autocomplete="url" placeholder="https://yourcompany.com" required>
+              <span class="pf-hint">Your company's own domain &mdash; it must be the same domain as your business email.</span>
+              <span class="pf-err" id="pfWebErr" role="alert"></span>
+            </div>
+            <div class="pf-row2">
+              <div class="pf-field">
+                <label for="pf-track">What you need</label>
+                <select id="pf-track" name="track" required>
+                  <option value="">Select&hellip;</option>
+                  <option value="capture">Capture &mdash; POV video</option>
+                  <option value="annotate">Annotate &mdash; our data</option>
+                  <option value="both">Both capture and annotation</option>
+                </select>
+              </div>
+              <div class="pf-field">
+                <label for="pf-role">Your role at the company</label>
+                <select id="pf-role" name="role" required>
+                  <option value="">Select&hellip;</option>
+                  <option>Founder / Leadership</option>
+                  <option>Data / AI / ML</option>
+                  <option>Engineering</option>
+                  <option>Procurement / Operations</option>
+                  <option>Research / Academia</option>
+                  <option>Other</option>
+                </select>
+              </div>
             </div>
             <div class="pf-row2">
               <div class="pf-field">
@@ -646,8 +657,10 @@ select option, select optgroup { background: var(--surface); color: var(--text);
               </div>
             </div>
             <div class="pf-field">
-              <label for="pf-volume">Volume or hours <span class="pf-opt">(optional)</span></label>
-              <input id="pf-volume" name="volume" type="text" placeholder="e.g. 40 hours, 5,000 images">
+              <label for="pf-volume">Video hours or volume</label>
+              <input id="pf-volume" name="volume" type="text" placeholder="e.g. 500 hours, or 5,000 images">
+              <span class="pf-hint">Capture (POV video) enquiries start at 500 video hours. Annotation-only work can state images, clips or documents.</span>
+              <span class="pf-err" id="pfVolErr" role="alert"></span>
             </div>
             <div class="pf-hp" aria-hidden="true">
               <label for="pf-website">Website</label>
@@ -655,7 +668,7 @@ select option, select optgroup { background: var(--surface); color: var(--text);
             </div>
             <button type="submit" class="cta pf-send">Send pilot enquiry</button>
             <p class="pf-status" id="pfStatus" role="status" aria-live="polite"></p>
-            <div class="addr"><span>Prefer email?</span> <a href="mailto:sales@xyntriq.in?cc=nitesh@xyntriq.in&amp;subject=Pilot%20enquiry">sales@xyntriq.in</a><br><span>No company email?</span> <a href="mailto:sales@xyntriq.in?subject=Pilot%20enquiry%20from%20a%20personal%20inbox">Email the desk from any inbox</a></div>
+            <div class="addr"><span>Prefer email?</span> <a href="mailto:sales@xyntriq.in?cc=nitesh@xyntriq.in&amp;subject=Pilot%20enquiry">sales@xyntriq.in</a><br><span>No company email?</span> <a href="https://forms.gle/KQkQXGjdAL577Ueb8" target="_blank" rel="noopener">Register as a vendor</a></div>
           </form>
         </div>
 
@@ -724,13 +737,54 @@ select option, select optgroup { background: var(--surface); color: var(--text);
     'guerrillamail.com','10minutemail.com','yopmail.com','trashmail.com','getnada.com','maildrop.cc',
     'sharklasers.com','dispostable.com','throwawaymail.com'];
 
+  var CONSUMER_BRANDS = ['gmail','googlemail','outlook','hotmail','live','msn','yahoo','ymail',
+    'rocketmail','icloud','me','mac','aol','gmx','mail','protonmail','proton','tutanota','yandex',
+    'mailru','inbox','bk','list','qq','foxmail','163','126','sina','sohu','rediffmail','sify',
+    'naver','daum','hanmail','web','freenet','orange','wanadoo','laposte','libero','virgilio',
+    'terra','uol','bol','ig','globo','aliyun'];
+  var SECOND_LEVEL = ['ac','co','com','edu','go','gob','gov','mil','ne','net','or','org'];
+
+  function sld(host) {
+    var labels = String(host || '').toLowerCase().replace(/\.$/, '').split('.').filter(Boolean);
+    var n = labels.length;
+    if (n <= 1) return '';
+    if (n >= 3 && SECOND_LEVEL.indexOf(labels[n - 2]) !== -1 && labels[n - 1].length === 2) return labels[n - 3];
+    return labels[n - 2];
+  }
+
   function isBlocked(domain) {
     var d = String(domain || '').toLowerCase().replace(/\.$/, '');
     for (var i = 0; i < BLOCKED.length; i++) {
       var b = BLOCKED[i];
       if (d === b || d.indexOf(b + '.') === 0 || d.slice(-(b.length + 1)) === '.' + b) return true;
     }
-    return false;
+    var label = sld(d);
+    return !!label && CONSUMER_BRANDS.indexOf(label) !== -1;
+  }
+
+  // Hostname from whatever was typed: "acme.com", "www.acme.com/x" or a full URL.
+  function hostOf(value) {
+    var v = String(value || '').trim();
+    if (!v) return '';
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
+    try { return new URL(v).hostname.toLowerCase().replace(/^www\./, '').replace(/\.$/, ''); }
+    catch (e) { return ''; }
+  }
+
+  function isValidHost(h) {
+    return /^(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h);
+  }
+
+  function firstNumber(v) {
+    var m = String(v || '').replace(/,/g, '').match(/\d+(?:\.\d+)?/);
+    return m ? parseFloat(m[0]) : NaN;
+  }
+
+  function annotateOnly(track) {
+    if (track === 'annotate') return true;
+    if (track === 'capture' || track === 'both') return false;
+    var t = String(track || '').toLowerCase();
+    return /annotat|anotac|anotaç|anotaci|anotación|etiquet|étiquet|标注/.test(t) && !/captur|captura|captación|कैप्चर|both|दोनों/.test(t);
   }
 
   function setEmailError(msg) {
@@ -776,7 +830,8 @@ select option, select optgroup { background: var(--surface); color: var(--text);
   }
 
   function mailto(d) {
-    var body = 'Name: ' + d.name + '\r\nCompany: ' + d.company +
+    var body = 'Name: ' + d.name + '\r\nCompany: ' + d.company + '\r\nRole: ' + (d.role || '') +
+      '\r\nWebsite: ' + (d.company_website || '') +
       '\r\nData type / track: ' + d.track + '\r\nRegion: ' + d.region +
       '\r\nTimeline: ' + d.timeline + '\r\nVolume / hours: ' + d.volume +
       '\r\nRef: ' + d.email;
@@ -792,6 +847,8 @@ select option, select optgroup { background: var(--surface); color: var(--text);
       name: f.elements['name'].value.trim(),
       company: f.elements['company'].value.trim(),
       email: emailEl.value.trim(),
+      company_website: f.elements['company_website'].value.trim(),
+      role: f.elements['role'].value,
       track: f.elements['track'].value,
       region: f.elements['region'].value,
       timeline: f.elements['timeline'].value,
@@ -802,7 +859,28 @@ select option, select optgroup { background: var(--surface); color: var(--text);
     if (!d.name) { say('Your name is required.'); f.elements['name'].focus(); return; }
     if (!d.company) { say('Your company name is required.'); f.elements['company'].focus(); return; }
     if (!RE.test(d.email)) { say('Enter a valid business email address.'); emailEl.focus(); return; }
+
+    if (!d.company_website) { say('Your company website is required.'); f.elements['company_website'].focus(); return; }
+    var webHost = hostOf(d.company_website);
+    if (!webHost || !isValidHost(webHost) || isBlocked(webHost)) {
+      say('Enter your company\'s own website, for example https://yourcompany.com.'); f.elements['company_website'].focus(); return;
+    }
+    if (sld(webHost) !== sld(d.email.split('@').pop())) {
+      say('Your business email must be on the same domain as your company website.'); f.elements['company_website'].focus(); return;
+    }
+
     if (!d.track) { say('Choose what you need.'); f.elements['track'].focus(); return; }
+    if (!d.role) { say('Choose your role at the company.'); f.elements['role'].focus(); return; }
+
+    if (!annotateOnly(d.track)) {
+      var hrs = firstNumber(d.volume);
+      if (!isFinite(hrs)) {
+        say('Capture pilots start at 500 video hours. Enter the number of video hours you need.'); f.elements['volume'].focus(); return;
+      }
+      if (hrs < 500) {
+        say('Capture enquiries are accepted from a minimum of 500 video hours.'); f.elements['volume'].focus(); return;
+      }
+    }
 
     btn.disabled = true;
     say('Sending\u2026');
@@ -816,7 +894,6 @@ select option, select optgroup { background: var(--surface); color: var(--text);
     }).then(function (res) {
       if (res.ok && res.body.ok) {
         sent = true;
-        try { gtag('event', 'generate_lead', { form_id: 'pilot', method: 'pilot_enquiry' }); } catch (e) {}
         say('Received. We reply with scope and a fixed-scope quote within 48 hours on business days.');
         f.reset();
         btn.textContent = 'Enquiry sent';
@@ -831,7 +908,6 @@ select option, select optgroup { background: var(--surface); color: var(--text);
       }
       throw new Error('fallback');
     }).catch(function () {
-      try { gtag('event', 'pilot_form_fallback', { form_id: 'pilot' }); } catch (e) {}
       note.className = 'pf-status err';
       note.innerHTML = 'Could not send just now. <a href="' + mailto(d) +
         '">Email the desk instead</a> \u2014 your details are already in it.';
