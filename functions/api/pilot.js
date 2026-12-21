@@ -119,6 +119,21 @@ function firstNumber(v) {
   return m ? parseFloat(m[0]) : NaN;
 }
 
+// Timelines below one week are not accepted. Catches "immediately" style words
+// (from a cached page or a translated form) and plain durations like "3 days".
+function timelineTooSoon(v) {
+  const t = String(v || "").toLowerCase();
+  if (!t) return false;
+  if (/immediat|\basap\b|as soon as|today|tomorrow|this week|few days|under a week|less than a week|within a week|within one week|urgent|right away|turant|तुरंत|अभी/.test(t)) return true;
+  const m = t.match(/(\d+(?:\.\d+)?)\s*(day|days|week|weeks|wk|wks|month|months)\b/);
+  if (m) {
+    const n = parseFloat(m[1]);
+    if (/^day/.test(m[2])) return n < 7;
+    if (/^w/.test(m[2])) return n < 1;
+  }
+  return false;
+}
+
 // "Annotate" in the languages the form is often read in; anything else
 // (capture, both, or unknown text) is treated as needing video hours.
 function isAnnotateOnly(track) {
@@ -211,6 +226,9 @@ export async function onRequestPost(context) {
     if (hrs < MIN_VIDEO_HOURS) {
       return fail("below_minimum", `Capture enquiries are accepted from a minimum of ${MIN_VIDEO_HOURS} video hours. Please revise the volume.`);
     }
+  }
+  if (timelineTooSoon(f.timeline)) {
+    return fail("timeline_too_soon", "Pilot timelines start at one week. Please choose one week or more.");
   }
 
   // ---- delivery -------------------------------------------------------------
