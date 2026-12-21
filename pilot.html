@@ -649,11 +649,13 @@ select option, select optgroup { background: var(--surface); color: var(--text);
                 <label for="pf-timeline">Timeline</label>
                 <select id="pf-timeline" name="timeline">
                   <option value="">Select&hellip;</option>
-                  <option>Immediately</option>
+                  <option>1&ndash;2 weeks</option>
                   <option>Within 2&ndash;4 weeks</option>
                   <option>1&ndash;3 months</option>
+                  <option>3&ndash;6 months</option>
                   <option>Exploring / budgeting</option>
                 </select>
+                <span class="pf-hint">from the date of agreement</span>
               </div>
             </div>
             <div class="pf-field">
@@ -871,6 +873,10 @@ select option, select optgroup { background: var(--surface); color: var(--text);
 
     if (!d.track) { say('Choose what you need.'); f.elements['track'].focus(); return; }
     if (!d.role) { say('Choose your role at the company.'); f.elements['role'].focus(); return; }
+
+    if (d.timeline && /immediat|\basap\b|today|tomorrow|this week|few days|turant|तुरंत/i.test(d.timeline)) {
+      say('Timelines start at one week. Please choose one week or more.'); f.elements['timeline'].focus(); return;
+    }
 
     if (!annotateOnly(d.track)) {
       var hrs = firstNumber(d.volume);
