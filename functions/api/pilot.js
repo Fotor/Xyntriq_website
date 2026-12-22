@@ -27,7 +27,7 @@
 
 const LIMITS = {
   name: 120, email: 200, company: 160, role: 80, company_website: 300, track: 80,
-  region: 80, timeline: 80, volume: 200, details: 4000,
+  region: 80, region_custom: 120, timeline: 80, volume: 200, details: 4000,
 };
 
 // Minimum volume for anything that involves video capture (capture or both).
@@ -217,6 +217,16 @@ export async function onRequestPost(context) {
   if (sld(domain) !== sld(webHost)) {
     return fail("email_website_mismatch", "Your business email must be on the same domain as your company website. Check the website you entered, or use your company address on that domain.");
   }
+  // Region: the select sends stable codes; a cached page may still send the old
+  // text. "Other" requires the free-text country/region the visitor types.
+  const REGION_LABELS = { india: "India", latam: "Latin America", both: "Both", other: "" };
+  const rk = f.region.toLowerCase();
+  const wantsOther = rk === "other" || (!Object.prototype.hasOwnProperty.call(REGION_LABELS, rk) && rk !== "" && /other|another|अन्य|otro|outra|autre|altro/i.test(rk));
+  let regionLabel = Object.prototype.hasOwnProperty.call(REGION_LABELS, rk) ? REGION_LABELS[rk] : f.region;
+  if (wantsOther) {
+    if (!f.region_custom) return fail("missing_region", "Tell us which country or region you need the data collected in.");
+    regionLabel = f.region_custom;
+  }
   if (!f.track) return fail("missing_track", "Tell us what you need.");
   if (!isAnnotateOnly(f.track)) {
     const hrs = firstNumber(f.volume);
@@ -259,7 +269,7 @@ export async function onRequestPost(context) {
       ["Business email", f.email],
       ["Company website", "https://" + webHost],
       ["Needs", f.track],
-      ["Region", f.region],
+      ["Region", regionLabel],
       ["Timeline", f.timeline],
       ["Volume / hours", f.volume],
     ].filter(([, v]) => v);
@@ -284,7 +294,7 @@ export async function onRequestPost(context) {
       from,
       to: [to],
       reply_to: f.email,
-      subject: `Pilot enquiry — ${f.company}${f.region ? ` · ${f.region}` : ""}`,
+      subject: `Pilot enquiry — ${f.company}${regionLabel ? ` · ${regionLabel}` : ""}`,
       text,
       html,
     };
@@ -337,7 +347,7 @@ export async function onRequestPost(context) {
           company_website: f.company_website || null,
           email: f.email,
           track: f.track,
-          region: f.region || null,
+          region: regionLabel || null,
           timeline: f.timeline || null,
           volume: f.volume || null,
           details: f.details || null,
