@@ -640,10 +640,13 @@ select option, select optgroup { background: var(--surface); color: var(--text);
                 <label for="pf-region">Region</label>
                 <select id="pf-region" name="region">
                   <option value="">Select&hellip;</option>
-                  <option>India</option>
-                  <option>Latin America</option>
-                  <option>Both</option>
+                  <option value="india">India</option>
+                  <option value="latam">Latin America</option>
+                  <option value="both">Both</option>
+                  <option value="other">Other country or region</option>
                 </select>
+                <input id="pf-region-custom" name="region_custom" type="text" maxlength="120" aria-label="Country or region" placeholder="Which country or region? e.g. Philippines, Australia, Germany" style="display:none;margin-top:8px" disabled>
+                <span class="pf-hint">Collection outside India and Latin America is available on request.</span>
               </div>
               <div class="pf-field">
                 <label for="pf-timeline">Timeline</label>
@@ -826,15 +829,36 @@ select option, select optgroup { background: var(--surface); color: var(--text);
   emailEl.addEventListener('paste', function () { setTimeout(checkEmail, 0); });
   emailEl.addEventListener('keyup', checkEmail);
 
+  // Region: "Other country or region" reveals a free-text field and makes it required.
+  var regionEl = f.elements['region'];
+  var regionCustom = f.elements['region_custom'];
+  function syncRegion() {
+    var other = regionEl.value === 'other';
+    regionCustom.style.display = other ? '' : 'none';
+    regionCustom.disabled = !other;
+    regionCustom.required = other;
+    if (!other) regionCustom.value = '';
+  }
+  regionEl.addEventListener('change', syncRegion);
+  syncRegion();
+
   function say(msg, isErr) {
     note.className = 'pf-status' + (isErr ? ' err' : '');
     note.textContent = msg;
   }
 
+  function regionText(d) {
+    if (d.region === 'other') return d.region_custom;
+    if (d.region === 'india') return 'India';
+    if (d.region === 'latam') return 'Latin America';
+    if (d.region === 'both') return 'Both';
+    return d.region || '';
+  }
+
   function mailto(d) {
     var body = 'Name: ' + d.name + '\r\nCompany: ' + d.company + '\r\nRole: ' + (d.role || '') +
       '\r\nWebsite: ' + (d.company_website || '') +
-      '\r\nData type / track: ' + d.track + '\r\nRegion: ' + d.region +
+      '\r\nData type / track: ' + d.track + '\r\nRegion: ' + regionText(d) +
       '\r\nTimeline: ' + d.timeline + '\r\nVolume / hours: ' + d.volume +
       '\r\nRef: ' + d.email;
     return 'mailto:sales@xyntriq.in?cc=nitesh@xyntriq.in&subject=' + encodeURIComponent('Pilot enquiry - ' + (d.company || '')) +
@@ -853,6 +877,7 @@ select option, select optgroup { background: var(--surface); color: var(--text);
       role: f.elements['role'].value,
       track: f.elements['track'].value,
       region: f.elements['region'].value,
+      region_custom: f.elements['region_custom'].value.trim(),
       timeline: f.elements['timeline'].value,
       volume: f.elements['volume'].value.trim(),
       website: f.elements['website'].value
@@ -873,6 +898,9 @@ select option, select optgroup { background: var(--surface); color: var(--text);
 
     if (!d.track) { say('Choose what you need.'); f.elements['track'].focus(); return; }
     if (!d.role) { say('Choose your role at the company.'); f.elements['role'].focus(); return; }
+    if (d.region === 'other' && !d.region_custom) {
+      say('Tell us which country or region you need the data collected in.'); regionCustom.focus(); return;
+    }
 
     if (d.timeline && /immediat|\basap\b|today|tomorrow|this week|few days|turant|तुरंत/i.test(d.timeline)) {
       say('Timelines start at one week. Please choose one week or more.'); f.elements['timeline'].focus(); return;
@@ -902,6 +930,7 @@ select option, select optgroup { background: var(--surface); color: var(--text);
         sent = true;
         say('Received. We reply with scope and a fixed-scope quote within 48 hours on business days.');
         f.reset();
+        syncRegion();
         btn.textContent = 'Enquiry sent';
         btn.disabled = true;
         return;
