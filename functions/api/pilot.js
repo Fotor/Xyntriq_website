@@ -226,6 +226,8 @@ export async function onRequestPost(context) {
   if (wantsOther) {
     if (!f.region_custom) return fail("missing_region", "Tell us which country or region you need the data collected in.");
     regionLabel = f.region_custom;
+  } else if (f.region_custom && rk !== "india") {
+    regionLabel = regionLabel ? `${regionLabel} · ${f.region_custom}` : f.region_custom;
   }
   if (!f.track) return fail("missing_track", "Tell us what you need.");
   if (!isAnnotateOnly(f.track)) {
